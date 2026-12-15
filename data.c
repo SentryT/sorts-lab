@@ -13,7 +13,26 @@ int dataset_generate(Dataset *ds, int n, DataType type) {
     ds->n = n;
     ds->type = type;
 
-    /* TODO */
+    if (type == DATA_RANDOM) {
+        for (int i = 0; i < n; i++) {
+            ds->data[i] = rand() % 10000;   /* случайное число от 0 до 9999 */
+        }
+    } else if (type == DATA_DESC) {
+        for (int i = 0; i < n; i++) {
+            ds->data[i] = n - i;            /* n, n-1, ..., 2, 1 - по убыванию */
+        }
+    } else {
+        for (int i = 0; i < n; i++) {
+            ds->data[i] = i;                /* сначала идеальный порядок 0, 1, 2... */
+        }
+        for (int k = 0; k < n / 20 + 1; k++) {   /* потом слегка перемешиваем */
+            int i = rand() % n;             /* случайное место 1 */
+            int j = rand() % n;             /* случайное место 2 */
+            int tmp = ds->data[i];          /* меняем их местами через tmp */
+            ds->data[i] = ds->data[j];
+            ds->data[j] = tmp;
+        }
+    }
 
     return 0;
 }
@@ -32,7 +51,13 @@ int *copy_array(const int *src, int n) {
 }
 
 int dataset_save(const Dataset *ds, const char *filename) {
-    /* TODO */
+    FILE *f = fopen(filename, "w");              /* открыть файл для записи ("w") */
+    if (f == NULL) return -1;                    /* не открылся - сообщаем об ошибке */
+    for (int i = 0; i < ds->n; i++) {
+        fprintf(f, "%d\n", ds->data[i]);         /* по одному числу в строке */
+    }
+    fclose(f);                                   /* закрыть файл */
+    return 0;                                    /* 0 = все хорошо */
 }
 
 /* Загрузка из файла с проверками.
