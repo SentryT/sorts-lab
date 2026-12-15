@@ -1,0 +1,4 @@
+*.o
+sorts
+sorts.exe
+.vscode/
