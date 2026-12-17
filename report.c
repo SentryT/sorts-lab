@@ -12,7 +12,12 @@ static void print_padded(FILE *out, const char *s, int width) {
 }
 
 static void print_bar(FILE *out, double value, double max, int width) {
-    /* TODO */
+    if (max <= 0) return; /* рисовать нечего */
+    int len = (int)(value / max * width); /* длина столбика пропорциональна времени */
+    if (value > 0 && len == 0) len = 1; /* чтобы маленькое значение не пропало */
+    for (int i = 0; i < len; i++) {
+        fputs("█", out); /* если █ не видно - замените на "#" */
+    }
 }
 
 void print_table(FILE *out, const SortStats *res, int count, int n, const char *type_name) {
@@ -39,5 +44,10 @@ void print_table(FILE *out, const SortStats *res, int count, int n, const char *
 }
 
 int save_report(const char *filename, const SortStats *res, int count, int n, const char *type_name) {
-    /* TODO */
+    FILE *f = fopen(filename, "w"); /* открыть файл для записи */
+    if (f == NULL) return -1; /* не открылся - ошибка */
+    print_table(f, res, count, n, type_name); /* та же таблица, но в файл, а не на экран */
+    fclose(f); /* закрыть файл */
+    return 0; /* 0 = все хорошо */
+
 }
